@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Travel Preferences</title>
+
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #f5f7fa;
+    margin: 0;
+    padding: 40px;
+    display: flex;
+    justify-content: center;
+  }
+  .card {
+    background: white;
+    padding: 30px;
+    border-radius: 14px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    width: 100%;
+    max-width: 520px;
+  }
+  h1 { margin-top: 0; font-size: 28px; font-weight: 700; }
+  label { display: block; margin-top: 18px; font-weight: 600; }
+  input, select {
+    width: 100%; padding: 10px; margin-top: 6px;
+    border: 1px solid #d0d7de; border-radius: 8px; font-size: 15px;
+  }
+  button {
+    margin-top: 24px; width: 100%; padding: 12px;
+    background: #0067c0; color: white; border: none;
+    border-radius: 8px; font-size: 16px; cursor: pointer;
+  }
+  button:hover { background: #0053a0; }
+  pre {
+    background: #eef2f7; padding: 16px; border-radius: 8px;
+    margin-top: 20px; font-size: 14px;
+  }
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h1>Travel Preferences</h1>
+
+  <label>Destinations (comma separated)</label>
+  <input id="destinations" placeholder="Japan, Italy, Peru" />
+
+  <label>How many days?</label>
+  <input id="days" type="number" placeholder="10" />
+
+  <label>Preferred time of year</label>
+  <select id="season">
+    <option value="">Select...</option>
+    <option>Spring</option>
+    <option>Summer</option>
+    <option>Fall</option>
+    <option>Winter</option>
+  </select>
+
+  <label>Price range</label>
+  <input id="price" placeholder="$2000 - $4000" />
+
+  <label>Ages of travelers (comma separated)</label>
+  <input id="ages" placeholder="34, 32, 5" />
+
+  <button onclick="submitForm()">Submit</button>
+
+  <pre id="output"></pre>
+</div>
+
+<script>
+async function submitForm() {
+  const payload = {
+    destinations: document.getElementById("destinations").value
+      .split(",").map(x => x.trim()).filter(x => x.length > 0),
+    days: Number(document.getElementById("days").value),
+    preferredSeason: document.getElementById("season").value,
+    priceRange: document.getElementById("price").value,
+    people: document.getElementById("ages").value
+      .split(",").map(a => ({ age: Number(a.trim()) }))
+      .filter(p => !isNaN(p.age))
+  };
+
+  const response = await fetch("/api/submit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+
+  const result = await response.json();
+  document.getElementById("output").textContent =
+    JSON.stringify(result, null, 2);
+}
+</script>
+
+</body>
+</html>
